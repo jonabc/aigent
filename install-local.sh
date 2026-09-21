@@ -1,0 +1,126 @@
+#!/usr/bin/env bash
+
+set -euo pipefail
+
+resolve_path() {
+  local path="$1"
+  local directory
+  local link
+
+  while [[ -L "$path" ]]; do
+    directory="$(cd -P "$(dirname "$path")" && pwd)"
+    link="$(readlink "$path")"
+
+    if [[ "$link" = /* ]]; then
+      path="$link"
+    else
+      path="$directory/$link"
+    fi
+  done
+
+  directory="$(dirname "$path")"
+  [[ -d "$directory" ]] || return 1
+
+  directory="$(cd -P "$directory" && pwd)"
+  printf '%s/%s\n' "$directory" "$(basename "$path")"
+}
+
+script_path="${BASH_SOURCE[0]}"
+script_path="$(resolve_path "$script_path")"
+repo_root="$(cd -P "$(dirname "$script_path")" && pwd)"
+
+source_instructions="$repo_root/instructions"
+source_skills="$repo_root/skills"
+target_instructions="$HOME/.copilot/instructions"
+target_skills="$HOME/.copilot/skills"
+
+for source_directory in "$source_instructions" "$source_skills"; do
+  if [[ ! -d "$source_directory" ]]; then
+    printf 'Required source directory does not exist: %s\n' "$source_directory" >&2
+    exit 1
+  fi
+done
+
+mkdir -p "$target_instructions" "$target_skills"
+
+created=0
+skipped=0
+declined=0
+
+symlink_points_to_source() {
+  local source="$1"
+  local target="$2"
+  local resolved_source
+  local resolved_target
+
+  [[ -L "$target" ]] || return 1
+
+  resolved_source="$(resolve_path "$source")" || return 1
+  resolved_target="$(resolve_path "$target")" || return 1
+
+  [[ "$resolved_target" == "$resolved_source" ]]
+}
+
+confirm_overwrite() {
+  local source="$1"
+  local target="$2"
+  local response
+
+  printf 'Target already exists and does not link to this repository:\n'
+  printf '  target: %s\n' "$target"
+  printf '  source: %s\n' "$source"
+  printf 'Overwrite it? [y/N] '
+
+  IFS= read -r response
+  [[ "$response" =~ ^[Yy]([Ee][Ss])?$ ]]
+}
+
+remove_target() {
+  local target="$1"
+
+  if [[ -L "$target" || ! -d "$target" ]]; then
+    rm -f "$target"
+  else
+    rm -rf "$target"
+  fi
+}
+
+install_link() {
+  local source="$1"
+  local target="$2"
+
+  if symlink_points_to_source "$source" "$target"; then
+    printf 'Skipped existing link: %s\n' "$target"
+    skipped="$((skipped + 1))"
+    return
+  fi
+
+  if [[ -e "$target" || -L "$target" ]]; then
+    if ! confirm_overwrite "$source" "$target"; then
+      printf 'Skipped existing target: %s\n' "$target"
+      declined="$((declined + 1))"
+      return
+    fi
+
+    remove_target "$target"
+  fi
+
+  ln -s "$source" "$target"
+  printf 'Created link: %s -> %s\n' "$target" "$source"
+  created="$((created + 1))"
+}
+
+shopt -s nullglob
+
+for source in "$source_instructions"/*; do
+  [[ -f "$source" ]] || continue
+  install_link "$source" "$target_instructions/$(basename "$source")"
+done
+
+for source in "$source_skills"/*; do
+  [[ -d "$source" ]] || continue
+  install_link "$source" "$target_skills/$(basename "$source")"
+done
+
+printf 'Finished: %d created, %d already linked, %d skipped by user.\n' \
+  "$created" "$skipped" "$declined"
