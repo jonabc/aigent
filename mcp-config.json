@@ -8,20 +8,20 @@
       "url": "https://mcp.sentry.dev/mcp",
       "headers": {}
     },
-    "fabric-rti-mcp": {
+    "azure-data-explorer": {
       "tools": [
         "*"
       ],
-      "command": "uvx",
+      "command": "npx",
       "args": [
-        "microsoft-fabric-rti-mcp"
-      ],
-      "env": {
-        "KUSTO_SERVICE_URI": "https://gh-analytics.eastus.kusto.windows.net",
-        "KUSTO_SERVICE_DEFAULT_DB": "hydro",
-        "FABRIC_API_BASE_URL": "https://api.fabric.microsoft.com/v1",
-        "AZURE_CONFIG_DIR": "~/.azure"
-      }
+        "-y",
+        "@azure/mcp@latest",
+        "server",
+        "start",
+        "--namespace",
+        "dataexplorer",
+        "--read-only"
+      ]
     },
     "datadog": {
       "tools": [
