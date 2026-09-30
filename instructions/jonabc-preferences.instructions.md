@@ -47,6 +47,7 @@ Forbidden:
 ## Git
 
 - Do not commit to the `main`/`master` branch.
+- Do not include a `Copilot-Session` trailer in commit messages.
 - Do not use `git rebase`, amend commits, or force pushes without my explicit permission.
 - NEVER use `git rebase`, amend commits, or force pushes on any branch other than the current working branch.
 - Once changes are pushed to GitHub and visible to others in a pull request, preserve the natural evolution of changes across commits. If an approach causes problems (e.g., broader test failures on CI), do NOT undo the commit and rewrite history to hide it. Instead, keep the original commit and add a later commit that addresses the problems, so the history shows the first attempt and then the fix. Never force-push to rewrite history for this purpose.
