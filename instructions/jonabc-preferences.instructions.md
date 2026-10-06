@@ -77,6 +77,9 @@ When working in Ruby, follow the style guide at https://github.com/github/ruboco
 - Use code comments sparingly. Method-level and class-level comments explaining purpose are good. Avoid comments on individual lines within a method: prefer self-documenting code instead, using clear variable names, small well-named methods, and new classes to isolate scope. Reserve inline comments for genuinely non-obvious logic.
 - Prefer good test coverage with clear test names and small, focused tests over inline comments to document intended behavior.
 - Code comments should never explain "what" the code is doing; they must explain "why" it is doing it only if it is non-obvious.  Comments must also be kept concise and as short as possible.
+- Prefer trailing conditional guard clauses over nesting conditionals in the body.  Handle edge cases early and return immediately when possible.
+- Avoid nesting or repeated conditionals whenever possible.  If multiple sequential conditional checks use the same conditions, consider combining them or refactoring the logic to reduce repetition.
+- Extract complex logic over 8 lines long which relates to a single responsibility into its own method or class to improve readability and maintainability.
 
 ## Reliability guardrails
 
