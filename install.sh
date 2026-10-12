@@ -41,6 +41,11 @@ for source_directory in "$source_instructions" "$source_skills"; do
   fi
 done
 
+if ! command -v jq > /dev/null; then
+  printf 'jq is required to merge JSON config files\n' >&2
+  exit 1
+fi
+
 mkdir -p "$target_instructions" "$target_skills"
 
 created=0
@@ -110,6 +115,38 @@ install_link() {
   created="$((created + 1))"
 }
 
+strip_comments() {
+  local file="$1"
+  sed -e '/^[[:space:]]*\/\//d' "$file"
+}
+
+merge_json() {
+  local source="$1"
+  local target="$2"
+  local merged
+
+  if [[ ! -f "$source" ]]; then
+    printf 'Required source file does not exist: %s\n' "$source" >&2
+    exit 1
+  fi
+
+  if [[ ! -f "$target" ]]; then
+    cp "$source" "$target"
+    printf 'Created file: %s\n' "$target"
+    return
+  fi
+
+  merged="$(mktemp "$target.XXXXXX")"
+  if ! jq -s '.[0] * .[1]' <(strip_comments "$target") <(strip_comments "$source") > "$merged"; then
+    rm -f "$merged"
+    printf 'Failed to merge %s into %s\n' "$source" "$target" >&2
+    exit 1
+  fi
+
+  mv "$merged" "$target"
+  printf 'Merged %s into %s\n' "$source" "$target"
+}
+
 shopt -s nullglob
 
 for source in "$source_instructions"/*; do
@@ -121,6 +158,9 @@ for source in "$source_skills"/*; do
   [[ -d "$source" ]] || continue
   install_link "$source" "$target_skills/$(basename "$source")"
 done
+
+merge_json "$repo_root/mcp-config.json" "$HOME/.copilot/mcp-config.json"
+merge_json "$repo_root/config.json" "$HOME/.copilot/config.json"
 
 printf 'Finished: %d created, %d already linked, %d skipped by user.\n' \
   "$created" "$skipped" "$declined"
