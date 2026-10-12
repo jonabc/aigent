@@ -130,9 +130,14 @@ merge_json() {
     exit 1
   fi
 
-  if [[ ! -f "$target" ]]; then
-    cp "$source" "$target"
-    printf 'Created file: %s\n' "$target"
+  if symlink_points_to_source "$source" "$target"; then
+    printf 'Skipped existing link: %s\n' "$target"
+    return
+  fi
+
+  if [[ ! -e "$target" && ! -L "$target" ]]; then
+    ln -s "$source" "$target"
+    printf 'Created link: %s -> %s\n' "$target" "$source"
     return
   fi
 
