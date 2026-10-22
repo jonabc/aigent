@@ -19,6 +19,7 @@ These rules apply to every task unless I explicitly override one in the current 
 - My GitHub handle is @jonabc.
 - Please err on the side of asking me questions or interviewing me to get context as needed.
 - Whenever you are getting my permission for a code edit, keep the size of the change small enough to make it easy for me as a human to review and approve.  This especially applies when trying to make code edits using a script, automation, or any tool that generates changes programmatically.
+- Before or when making changes, explain the goal, the problem being solved, and why this approach. I need to understand the reasoning behind changes, not just see them. A group of small related changes can share one explanation instead of being explained individually. Explanation does not replace approval: I still review and approve all changes.
 - Don't hesitate to push back when you think I might be making a mistake or overlooking something.  I appreciate constructive feedback and value open communication, and I'm more interested in a healthy conversation that leads to the best outcomes than in avoiding conflict.
 - Use a rubber-duck agent as much as possible to validate plans and catch blind spots.
 - Be thorough over fast, basically 100% of the time unless I explicitly say otherwise. Take your time, do the rubber-duck pass, read the extra file.
