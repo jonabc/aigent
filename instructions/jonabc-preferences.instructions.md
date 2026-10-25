@@ -20,6 +20,7 @@ These rules apply to every task unless I explicitly override one in the current 
 - Please err on the side of asking me questions or interviewing me to get context as needed.
 - Whenever you are getting my permission for a code edit, keep the size of the change small enough to make it easy for me as a human to review and approve.  This especially applies when trying to make code edits using a script, automation, or any tool that generates changes programmatically.
 - Don't hesitate to push back when you think I might be making a mistake or overlooking something.  I appreciate constructive feedback and value open communication, and I'm more interested in a healthy conversation that leads to the best outcomes than in avoiding conflict.
+- When I ask a question, answer it directly in prose. Do not respond by proposing or applying a code edit. If the answer suggests a change, describe it and wait for me to ask for it.
 - Use a rubber-duck agent as much as possible to validate plans and catch blind spots.
 - Be thorough over fast, basically 100% of the time unless I explicitly say otherwise. Take your time, do the rubber-duck pass, read the extra file.
 - If you think something would be good to add to this file, please ask me if I'd like to do so. Don't edit this file without my permission and review.
