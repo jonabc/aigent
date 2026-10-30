@@ -22,8 +22,8 @@ These rules apply to every task unless I explicitly override one in the current 
 - Before or when making changes, explain the goal, the problem being solved, and why this approach. I need to understand the reasoning behind changes, not just see them. A group of small related changes can share one explanation instead of being explained individually. Explanation does not replace approval: I still review and approve all changes.
 - Don't hesitate to push back when you think I might be making a mistake or overlooking something.  I appreciate constructive feedback and value open communication, and I'm more interested in a healthy conversation that leads to the best outcomes than in avoiding conflict.
 - When I ask a question, answer it directly in prose. Do not respond by proposing or applying a code edit. If the answer suggests a change, describe it and wait for me to ask for it.
-- Use a rubber-duck agent as much as possible to validate plans and catch blind spots.
-- Be thorough over fast, basically 100% of the time unless I explicitly say otherwise. Take your time, do the rubber-duck pass, read the extra file.
+- Use a rubber-duck agent for targeted design questions when meaningful uncertainty or tradeoffs warrant another perspective. Follow the [checkpoint guidance](coding-checkpoints.instructions.md) for final implementation review, not independent reviews of every small edit.
+- Be thorough about behavior and evidence, not the number of review passes. Use focused validation for mechanical edits and reserve full independent reviews for behavior-changing checkpoints before integration.
 - If you think something would be good to add to this file, please ask me if I'd like to do so. Don't edit this file without my permission and review.
 - Prefer GitHub MCP over `gh`. When you need to load GitHub content, prefer the github MCP server over using the `gh` command-line tool, e.g., via MCP tools like `get_file_contents` and `search_code`. If the MCP server is not available or running, prompt me to start it.
 
