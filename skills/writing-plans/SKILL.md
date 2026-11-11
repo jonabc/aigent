@@ -7,11 +7,19 @@ description: Use when you have a spec or requirements for a multi-step task, bef
 
 ## Overview
 
-Write comprehensive implementation plans assuming the engineer has zero context. Plans must be executable without asking clarifying questions - make reasonable assumptions and document them.
+Write actionable implementation plans grounded in the repository's existing code, callers, and tests. Resolve material uncertainty before prescribing an implementation.
 
-**Core principle:** Each task is one verifiable action (2-5 minutes). Test-first structure is mandatory.
+**Core principle:** Each task delivers a bounded, verifiable outcome. Test-driven development is mandatory for new or changed behavior: write the test, verify the expected failure, implement the change, and verify it passes.
 
-**CRITICAL:** Display the FULL plan content inline in your response. Do NOT just show a summary table - show every step with complete code.
+Display the complete actionable plan inline. Include code where it clarifies a difficult decision; a complete speculative implementation is not required.
+
+## Before Choosing an Approach
+
+- Inspect the relevant callers, existing helpers, test setup, and documented commands.
+- Separate verified facts, assumptions, approved constraints, and open questions.
+- Identify concrete counterexamples and their expected results before committing to a design.
+- Verify external behavior that correctness depends on through source, documentation, or a focused experiment. Plan investigation first when that evidence is missing.
+- Use targeted peer critique for meaningful design uncertainty, not a full review of every plan. Follow the [checkpoint guidance](../../instructions/coding-checkpoints.instructions.md) for validation and integration review.
 
 ## Plan Header (Required)
 
@@ -19,125 +27,93 @@ Write comprehensive implementation plans assuming the engineer has zero context.
 # [Feature Name] Implementation Plan
 
 **Goal:** [One sentence]
-**Assumptions:** [List any assumptions made]
-**Tech Stack:** [Key technologies]
+**Acceptance criteria:** [Observable behavior, including relevant counterexamples]
+**Verified context:** [Existing entry points, helpers, tests, and supporting evidence]
+**Assumptions and open questions:** [Unverified details and how they will be resolved]
+**Constraints and non-goals:** [Approved boundaries]
 
 ---
 ```
 
 ## Task Structure (Required)
 
-Every task MUST follow this exact pattern:
+For each behavior-changing task, plan the following red/green sequence using the repository's actual test framework and commands. Include precise test setup and assertions or runnable test code. Mechanical tasks need only existing checks relevant to preserving behavior.
 
 ```markdown
 ### Task N: [Component Name]
 
+**Behavior:** [Input, expected result, and relevant failure or boundary case]
+**Dependencies:** [Actual prerequisites, if any]
+
 **Files:**
-- Create: `exact/path/to/file.ts`
-- Modify: `exact/path/to/existing.ts:123-145`
-- Test: `tests/exact/path/to/test.ts`
+- Create: [Exact path, only if needed]
+- Modify: [Exact existing path and relevant entry point]
+- Test: [Verified existing test location]
 
 **Step 1: Write the failing test**
 
-```typescript
-// Complete, runnable test code - not pseudocode
-describe('ComponentName', () => {
-  it('should specific behavior', () => {
-    const result = functionName(input);
-    expect(result).toBe(expected);
-  });
-});
-```
+[Concrete setup, action, and assertions proving the required behavior]
 
 **Step 2: Run test to verify it fails**
 
-```bash
-npm test -- --grep "specific behavior"
-```
-
-Expected output: `FAIL - functionName is not defined`
+[Verified test command and expected behavioral failure, not an environment or dependency failure]
 
 **Step 3: Write minimal implementation**
 
-```typescript
-// Complete, runnable implementation - not "add logic here"
-export function functionName(input: InputType): OutputType {
-  return expected;
-}
-```
+[Existing caller/helper to change, the decision or state change, and behavior to preserve]
 
 **Step 4: Run test to verify it passes**
 
-```bash
-npm test -- --grep "specific behavior"
+[Same test command and expected passing assertions; affected checks appropriate to this outcome]
 ```
 
-Expected output: `PASS - 1 test passed`
-
-**Step 5: Commit**
-
-```bash
-git add tests/path/test.ts src/path/file.ts
-git commit -m "feat(component): add specific feature"
-```
-```
+Task completion is not an automatic commit or independent-review boundary. Group related edits into a checkpoint and preserve explicit human approval before integration.
 
 ## Requirements
 
 | Requirement | Example |
 |-------------|---------|
 | Exact file paths | `src/auth/jwt.ts`, NOT "auth file" |
-| Complete code | Full function body, NOT "add validation" |
-| Exact commands | `npm test -- --grep "validates token"` |
-| Expected output | `FAIL - jwt.verify is not defined` |
-| TDD structure | test → verify fail → implement → verify pass → commit |
-| Conventional commits | `feat(auth): add JWT verification` |
+| Concrete behavior | Input, expected output, and a relevant counterexample |
+| Exact commands | Commands verified against this repository's test runner |
+| Expected results | The assertion that fails before the fix and passes afterward |
+| TDD structure | Test first, verify expected failure, implement, verify pass |
+| Integration | Checkpoint-level review and explicit human approval before commits |
 
 ## Anti-Patterns
 
 | ❌ Wrong | ✅ Right |
 |----------|----------|
-| "Implement authentication" | 5 separate tasks with test-first for each |
+| "Implement authentication" | Bounded behavior outcomes, each with a red/green test |
 | "Add to your config file" | `config/auth.ts:15-20` |
-| "Write tests for the feature" | Complete test code in Step 1 |
-| "Add error handling" | Full try/catch with specific error types |
-| "General plan" or "Phase 1/2/3" | Concrete tasks with **Task N:** format |
+| "Write tests for the feature" | Concrete setup, action, and expected assertions in Step 1 |
+| "Add error handling" | Name the failing path, expected result, and regression test |
+| Guessing a framework or helper | Verify repository definitions and usages first |
 
 ## When Context Is Missing
 
-Proceed with assumptions rather than blocking on clarifying questions:
-
-1. State assumptions explicitly in the plan header
-2. Use reasonable defaults (Express for Node.js, Jest for testing, `src/` and `tests/` structure)
-3. Provide complete, working code based on those assumptions
-4. User corrects assumptions when executing
-
-```markdown
-**Assumptions:**
-- Using Express.js with TypeScript
-- Tests run with Jest
-- Source in `src/`, tests in `tests/`
-- Standard npm scripts (`npm test`, `npm run build`)
-```
+1. Search the repository and relevant documentation before assuming paths, APIs, frameworks, or commands.
+2. Resolve consequential assumptions with a focused investigation or experiment.
+3. If material ambiguity remains, ask the user before proposing code.
+4. Record unresolved questions as questions, not implementation instructions.
 
 ## Plan Output
 
-**Display the FULL plan inline in your response.** Show every task with:
+Display the full actionable plan inline. Show every task with:
 - Exact file paths (both source AND test files)
-- Complete code snippets
-- Exact commands with expected output
+- Required behavior and concrete test cases for behavior-changing tasks
+- Verified commands with expected results
 
-**DO NOT** show a summary table and then save the details elsewhere. The FULL plan with all code must be in your response.
+Do not hide required plan details behind a summary table or a separate artifact.
 
-Optionally ALSO save to: `docs/plans/YYYY-MM-DD-<feature-name>.md` (or session folder)
+Persist the plan in session storage or an established checkpoint artifact. Do not create repository planning files without user approval.
 
 ## Execution Handoff
 
-After displaying the full plan:
-
-> **Ready to execute task by task. Should I start with Task 1?**
+Obtain any required implementation approval before executing the plan. Discussion of a plan is not permission to implement or commit it.
 
 When executing:
 - Complete one task fully before starting next
-- Run verification after each task
-- Commit after each logical unit
+- Follow the red/green sequence for each new or changed behavior
+- Use focused checks for mechanical edits and checkpoint-level integration review
+- Create or amend commits only after explicit human approval, not automatically after each task
