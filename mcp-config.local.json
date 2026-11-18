@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "slack": {
+      "type": "http",
+      "url": "https://mcp.slack.com/mcp",
+      "oauthClientId": "12348411142.11062036567072",
+      "oauthPublicClient": true
+    }
+  }
+}

@@ -165,6 +165,9 @@ for source in "$source_skills"/*; do
 done
 
 merge_json "$repo_root/mcp-config.json" "$HOME/.copilot/mcp-config.json"
+if [[ "${CODESPACES:-}" != "true" ]]; then
+  merge_json "$repo_root/mcp-config.local.json" "$HOME/.copilot/mcp-config.json"
+fi
 merge_json "$repo_root/config.json" "$HOME/.copilot/config.json"
 
 printf 'Finished: %d created, %d already linked, %d skipped by user.\n' \
