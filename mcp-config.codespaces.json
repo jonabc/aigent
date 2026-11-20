@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "azure-data-explorer": {
+      "type": "local",
+      "command": "npx",
+      "args": ["-y", "@azure/mcp@latest", "server", "start", "--namespace", "kusto", "--read-only", "--mode", "all"],
+      "env": {
+        "AZURE_MCP_ONLY_USE_BROKER_CREDENTIAL": "true"
+      },
+      "tools": ["*"]
+    }
+  }
+}

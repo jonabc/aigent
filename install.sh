@@ -46,6 +46,16 @@ if ! command -v jq > /dev/null; then
   exit 1
 fi
 
+azure_mcp_command=""
+if [[ "${CODESPACES:-}" == "true" ]]; then
+  if ! command -v npx > /dev/null; then
+    printf 'npx is required to run Azure MCP in Codespaces\n' >&2
+    exit 1
+  fi
+else
+  azure_mcp_command="$(bash "$repo_root/scripts/install-azure-mcp.sh")"
+fi
+
 mkdir -p "$target_instructions" "$target_skills"
 
 created=0
@@ -152,6 +162,21 @@ merge_json() {
   printf 'Merged %s into %s\n' "$source" "$target"
 }
 
+set_azure_mcp_command() {
+  local target="$1"
+  local merged
+
+  merged="$(mktemp "$target.XXXXXX")"
+  if ! strip_comments "$target" | jq --arg command "$azure_mcp_command" \
+    '.mcpServers["azure-data-explorer"].command = $command' > "$merged"; then
+    rm -f "$merged"
+    printf 'Failed to configure the native Azure MCP command\n' >&2
+    exit 1
+  fi
+
+  mv "$merged" "$target"
+}
+
 shopt -s nullglob
 
 for source in "$source_instructions"/*; do
@@ -165,8 +190,11 @@ for source in "$source_skills"/*; do
 done
 
 merge_json "$repo_root/mcp-config.json" "$HOME/.copilot/mcp-config.json"
-if [[ "${CODESPACES:-}" != "true" ]]; then
+if [[ "${CODESPACES:-}" == "true" ]]; then
+  merge_json "$repo_root/mcp-config.codespaces.json" "$HOME/.copilot/mcp-config.json"
+else
   merge_json "$repo_root/mcp-config.local.json" "$HOME/.copilot/mcp-config.json"
+  set_azure_mcp_command "$HOME/.copilot/mcp-config.json"
 fi
 merge_json "$repo_root/config.json" "$HOME/.copilot/config.json"
 

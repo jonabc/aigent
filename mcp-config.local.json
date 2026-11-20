@@ -1,5 +1,15 @@
 {
   "mcpServers": {
+    "azure-data-explorer": {
+      "type": "local",
+      "command": "azmcp",
+      "args": ["server", "start", "--namespace", "kusto", "--read-only", "--mode", "all"],
+      "env": {
+        "AZURE_TOKEN_CREDENTIALS": "AzureDeveloperCliCredential",
+        "AZURE_MCP_ONLY_USE_BROKER_CREDENTIAL": "false"
+      },
+      "tools": ["*"]
+    },
     "slack": {
       "type": "http",
       "url": "https://mcp.slack.com/mcp",
